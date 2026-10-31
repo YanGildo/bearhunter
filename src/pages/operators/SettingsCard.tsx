@@ -9,6 +9,7 @@ import { Switch, toast } from '@/ui/primitives';
 import { SourceRow } from '@/ui/Header';
 import { allSounds, builtinSounds, playSound, unlockAudio, type SoundOption } from '@/services/sound';
 import { toneCls, Card } from './OperatorCard';
+import { dropKey } from '@/lib/records';
 
 const KIND_ORDER: SignalKind[] = ['entrada', 'fazenda', 'despejo', 'transferencia', 'migracao_rapida', 'bundle', 'bots_off', 'bots_on'];
 
@@ -26,7 +27,7 @@ function SignalSounds() {
   };
   const setKind = (k: SignalKind, v: string) => {
     const ks = { ...(s.kindSounds ?? {}) };
-    if (v === '__default') delete ks[k];
+    if (v === '__default') dropKey(ks, k);
     else ks[k] = v === '' ? null : v;
     set({ kindSounds: ks });
   };

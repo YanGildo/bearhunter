@@ -10,6 +10,7 @@ import type { Alerting } from './alerting';
 import { rememberMetadataUri } from './images';
 import type { ObservationHistory } from './observationHistory';
 import { BLUE_CHIPS, isProtected, isValidSolanaAddress, maxTokens, newTrackedToken, pickEviction } from './universeRules';
+import { dropKey } from '@/lib/records';
 
 export interface UniverseDeps {
   ds: DexScreenerAdapter;
@@ -67,7 +68,7 @@ export class TokenUniverse {
     if (count >= cap) {
       const victim = pickEviction(tokens);
       if (!victim) return false;
-      delete tokens[victim];
+      dropKey(tokens, victim);
       this.deps.history.delete(victim);
     }
     tokens[a] = newTrackedToken(a, discovery, manual, d);
@@ -79,7 +80,7 @@ export class TokenUniverse {
   removeToken(a: string) {
     const s = getState();
     const tokens = { ...s.tokens };
-    delete tokens[a];
+    dropKey(tokens, a);
     this.deps.history.delete(a);
     this.deps.alerting.forget(a);
     useStore.setState({

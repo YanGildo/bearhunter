@@ -8,6 +8,7 @@ import { fmtUsd, shortAddr } from '@/domain/num';
 import { copyText, gmgnUrl } from '@/lib/links';
 import { toast } from '@/ui/primitives';
 import { openChart, Card } from './OperatorCard';
+import { dropKey } from '@/lib/records';
 
 export function Confirmed() {
   const confirmed = useStore((s) => s.operator.confirmed);
@@ -34,7 +35,7 @@ export function Confirmed() {
   const remove = (mint: string) => {
     const op = useStore.getState().operator;
     const c = { ...op.confirmed };
-    delete c[mint];
+    dropKey(c, mint);
     useStore.setState({ operator: { ...op, confirmed: c } });
   };
   const gen = async () => {

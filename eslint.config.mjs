@@ -57,7 +57,7 @@ export default defineConfig([
   {
     rules: {
       "@typescript-eslint/no-non-null-assertion": "warn", // linha de base: 26
-      "@typescript-eslint/no-dynamic-delete": "warn", // linha de base: 15
+      "@typescript-eslint/no-dynamic-delete": "error", // remoção em registros: use dropKey() de @/lib/records
       "@typescript-eslint/no-explicit-any": "error",
     },
   },

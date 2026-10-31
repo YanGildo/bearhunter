@@ -17,6 +17,7 @@ import { actionFromLogs, parseWalletTx, type WalletMove } from './parseTx';
 import { crossWallets, type CrossResult } from './crossWallets';
 import type { AccountTrade } from '@/adapters/pumpportal/stream';
 import { CANDIDATE_KINDS, ROLE_META, type OperatorSettings, type OperatorSignal, type OperatorToken, type OperatorWallet, type SignalKind, type WalletRole } from './types';
+import { dropKey } from '@/lib/records';
 
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 const FARM_MILESTONES = [1, 3, 5, 10, 15];
@@ -521,7 +522,7 @@ class OperatorTracker {
     const op = st.operator;
     const symbol = op.tokens[mint]?.symbol ?? st.tokens[mint]?.meta.symbol ?? null;
     const discarded = { ...op.discarded };
-    delete discarded[mint];
+    dropKey(discarded, mint);
     useStore.setState({ operator: { ...op, discarded, confirmed: { ...op.confirmed, [mint]: { at: Date.now(), symbol, note: op.confirmed[mint]?.note ?? note } } } });
     if (!st.tokens[mint]) collector.addToken(mint, 'operator', { symbol });
   }
@@ -530,16 +531,16 @@ class OperatorTracker {
   discard(mint: string) {
     const op = getState().operator;
     const tokens = { ...op.tokens };
-    delete tokens[mint];
+    dropKey(tokens, mint);
     const confirmed = { ...op.confirmed };
-    delete confirmed[mint];
+    dropKey(confirmed, mint);
     useStore.setState({ operator: { ...op, tokens, confirmed, discarded: { ...op.discarded, [mint]: Date.now() }, signals: op.signals.filter((s) => s.mint !== mint) } });
   }
 
   undiscard(mint: string) {
     const op = getState().operator;
     const discarded = { ...op.discarded };
-    delete discarded[mint];
+    dropKey(discarded, mint);
     useStore.setState({ operator: { ...op, discarded } });
   }
 

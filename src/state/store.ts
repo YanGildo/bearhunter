@@ -10,6 +10,7 @@ import { EMPTY_OPERATOR_STATE } from '@/operators/types';
 import { defaultIndicator, defaultPresets, PRESETS_VERSION } from '@/domain/presets';
 import type { SourceHealth } from '@/adapters/types';
 import { DEXSCREENER_DEFAULT_BASE } from '@/adapters/dexscreener/client';
+import { dropKey } from '@/lib/records';
 
 export type SortKey = 'vol' | 'mcap' | 'liq' | 'peak';
 export type WatchTab = 'geral' | 'favoritos' | string; // string = id da pasta
@@ -162,7 +163,7 @@ export const useStore = create<State>()(
       },
       toggleScam: (a) => {
         const sc = { ...get().scams };
-        if (sc[a]) delete sc[a];
+        if (sc[a]) dropKey(sc, a);
         else sc[a] = Date.now();
         set({ scams: sc });
       },

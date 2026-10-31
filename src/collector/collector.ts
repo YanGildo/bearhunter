@@ -16,6 +16,7 @@ import { Graveyard } from './graveyard';
 import { TokenUniverse } from './tokenUniverse';
 import { operatorHooks } from '@/operators/hooks';
 import { log } from '@/services/log';
+import { dropKey } from '@/lib/records';
 export { DEXSCREENER_DEFAULT_BASE } from '@/adapters/dexscreener/client';
 export type { SourceHealth } from '@/adapters/types';
 
@@ -261,7 +262,7 @@ class Collector {
       if (!isProtected(t.address)) {
         const cut = pruneDecision(t, next, prune);
         if (cut.remove) {
-          delete tokens[t.address];
+          dropKey(tokens, t.address);
           removed.push(t.address);
           if (cut.bury) this.graveyard.bury(t.address); // vai para o cemitério do Revival
           continue;
@@ -290,7 +291,7 @@ class Collector {
       const prot = isProtected(a);
       const expiredNew = t.discovery === 'pumpportal_new' && now - t.addedAt > newMin;
       if (!prot && (expiredNew || attempts >= 20)) {
-        delete tokens[a];
+        dropKey(tokens, a);
         removed.push(a);
         continue;
       }
