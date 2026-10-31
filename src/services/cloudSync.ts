@@ -34,6 +34,8 @@ function snapshot() {
     savedTokens: s.savedTokens,
     journal: s.journal,
     analyses: s.analyses.slice(0, 100),
+    // mesa: sem o shadow (fica só no navegador) e sem o estado "rodando"
+    desk: { ...s.desk, shadow: [], running: false },
     operator,
   };
 }
@@ -144,6 +146,8 @@ export async function startCloudSync(uid: string) {
         unread: cur.operator.unread,
       },
       graveyard: cur.graveyard,
+      // o shadow da mesa só existe neste navegador
+      ...(cloud.desk ? { desk: { ...(cloud.desk as object), shadow: owner === uid ? cur.desk.shadow : [] } } : {}),
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: local, version: 0 }));

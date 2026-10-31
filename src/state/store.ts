@@ -1,5 +1,7 @@
 import type { RouteMode } from '@/adapters/route';
 import type { GmgnAnalysis } from '@/analysis/parse';
+import type { Decision, DeskState, StageId } from '@/desk/types';
+import { DEFAULT_DESK_CONFIG, EMPTY_DESK_LIVE, freshDeskState } from '@/desk/defaults';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Alert, IndicatorConfig, IndicatorKey, MyAlert, PresetConfig, PresetKey, Timeframe, TrackedToken } from '@/domain/types';
@@ -106,6 +108,10 @@ interface State {
   journal: JournalEntry[];
   /** aba Análise: blocos BH-ANALISE colados (respostas da IA do GMGN convertidas) */
   analyses: AnalysisEntry[];
+  /** Mesa de Simulação (só admin): banca fictícia, posição, trades, regras */
+  desk: DeskState;
+  /** Mesa: dados ao vivo da sessão (não salvos) */
+  deskLive: DeskLive;
 
   set: (p: Partial<State>) => void;
   setPrefs: (p: Partial<Prefs>) => void;
@@ -144,6 +150,8 @@ export const useStore = create<State>()(
       savedTokens: [],
       journal: [],
       analyses: [],
+      desk: freshDeskState(),
+      deskLive: EMPTY_DESK_LIVE,
 
       set: (p) => set(p),
       setPrefs: (p) => set({ prefs: { ...get().prefs, ...p } }),
@@ -186,6 +194,7 @@ export const useStore = create<State>()(
         savedTokens: s.savedTokens,
         journal: s.journal,
         analyses: s.analyses,
+        desk: s.desk,
         selected: s.selected,
       }),
       merge: (persisted, current) => {
@@ -213,6 +222,8 @@ export const useStore = create<State>()(
           indicators,
           operator: { ...EMPTY_OPERATOR_STATE, ...(p.operator ?? {}), settings: { ...EMPTY_OPERATOR_STATE.settings, ...(p.operator?.settings ?? {}) } },
           prefs: { ...DEFAULT_PREFS, ...(p.prefs ?? {}) },
+          desk: p.desk ? { ...freshDeskState(), ...p.desk, running: false, config: { ...DEFAULT_DESK_CONFIG, ...(p.desk.config ?? {}) } } : current.desk,
+          deskLive: EMPTY_DESK_LIVE,
         };
       },
     },
@@ -220,6 +231,14 @@ export const useStore = create<State>()(
 );
 
 export const getState = () => useStore.getState();
+
+export interface DeskLive {
+  decisions: Decision[];
+  /** pares que chegaram em cada etapa nesta sessão / que foram eliminados nela */
+  funnel: Record<StageId, { in: number; out: number }>;
+  candidates: number;
+  lastEvalAt: number | null;
+}
 
 export interface AnalysisEntry {
   id: string;

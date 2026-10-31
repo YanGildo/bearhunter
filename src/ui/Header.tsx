@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { Activity, Bell, CircleCheck, Clock, Crosshair, LayoutGrid, LogOut, Radar, Settings, Shield, Trophy, Volume2, VolumeX, Wifi, WifiOff, NotebookPen, FileSearch } from 'lucide-react';
+import { Activity, Bell, CircleCheck, Clock, Crosshair, LayoutGrid, LogOut, Radar, Settings, Shield, Trophy, Volume2, VolumeX, Wifi, WifiOff, NotebookPen, FileSearch, FlaskConical } from 'lucide-react';
 import { operatorsAllowed, useAuth } from '@/state/auth';
 import { AUTH_ENABLED } from '@/services/supabase';
 import { useStore } from '@/state/store';
 import { cn } from '@/lib/cn';
+import { deskRunner } from '@/desk/runner';
 import { Popover, useNow } from './primitives';
 import { fmtAge, fmtTime } from '@/domain/num';
 import type { SourceHealth } from '@/adapters/types';
@@ -66,6 +67,7 @@ export function TopNav() {
           </NavLink>
         ))}
         <OperatorsLink />
+        <DeskLink />
         {V2.map((n) => (
           <span key={n.label} title="Fica para a versão 2" className="hidden cursor-not-allowed items-center gap-1.5 whitespace-nowrap px-2 py-1 text-[12px] font-semibold text-dim xl:flex">
             <n.icon size={14} />
@@ -85,6 +87,20 @@ export function TopNav() {
       </nav>
       <UserBox />
     </div>
+  );
+}
+
+function DeskLink() {
+  useAuth((s) => s.profile?.is_admin);
+  const running = useStore((s) => s.desk.running);
+  const open = useStore((s) => !!s.desk.position);
+  if (!deskRunner.allowed()) return null;
+  return (
+    <NavLink to="/mesa" title="Mesa de Simulação (só admin)" className={({ isActive }) => cn('relative flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[12px] font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}>
+      <FlaskConical size={14} />
+      <span className="hidden lg:inline">Mesa</span>
+      {running && <span className={cn('absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full', open ? 'bg-warn' : 'bg-up')} />}
+    </NavLink>
   );
 }
 

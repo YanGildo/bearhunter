@@ -10,6 +10,7 @@ import type { Alert, DiscoverySource, IndicatorConfig, MarketObservation, MyAler
 import { PRESET_KEYS } from '@/domain/types';
 import { getState, useStore } from '@/state/store';
 import { rememberMetadataUri, wantImage } from './images';
+import { deskHooks } from '@/desk/hooks';
 import { store as db } from '@/storage/db';
 import { playSound } from '@/services/sound';
 import { onTick } from '@/services/clock';
@@ -534,6 +535,11 @@ class Collector {
         operatorHooks.onObservation?.(next, o, prevHist);
       } catch (e) {
         console.warn('[operators]', e);
+      }
+      try {
+        deskHooks.onObservation?.(next, o, prevHist);
+      } catch (e) {
+        console.warn('[mesa]', e);
       }
       this.pushHistory(t.address, o);
       if (now - (this.lastPersistAt.get(t.address) ?? 0) >= SNAPSHOT_PERSIST_MS) {

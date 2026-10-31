@@ -17,6 +17,8 @@ import { unlockAudio } from './services/sound';
 import Admin from './pages/Admin';
 import Journal from './pages/Journal';
 import Analysis from './pages/Analysis';
+import Desk from './pages/Desk';
+import { deskRunner } from './desk/runner';
 import { LoadingPage, LoginPage, PendingPage } from './pages/Login';
 import { operatorsAllowed, useAuth } from './state/auth';
 import { AUTH_ENABLED } from './services/supabase';
@@ -29,6 +31,7 @@ function Shell() {
     // Coleta começa ao abrir o painel (como no projeto antigo). STOP pausa.
     operatorTracker.allowedForUser = operatorsAllowed;
     operatorTracker.init();
+    deskRunner.init();
     void collector.start().then(() => operatorTracker.start());
     const unlock = () => unlockAudio();
     window.addEventListener('pointerdown', unlock, { once: true });
@@ -52,6 +55,7 @@ function Shell() {
         <Route path="/analise" element={<Analysis />} />
         <Route path="/operadores" element={operatorsAllowed() ? <Operators /> : <Navigate to="/dashboard" replace />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/mesa" element={deskRunner.allowed() ? <Desk /> : <Navigate to="/dashboard" replace />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
