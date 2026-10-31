@@ -203,6 +203,27 @@ const deskTrades = await page.evaluate(() => document.body.innerText.match(/Hist
 const deskPos = (await page.locator('text=Posição aberta').count()) > 0;
 await page.screenshot({ path: `${OUT}/12-mesa.png`, fullPage: true });
 
+// Mesa — ciclo completo com regras afrouxadas (só no teste): entra, acompanha, fecha manualmente.
+await page.goto(`http://localhost:${PORT}/privacidade.html`);
+await page.evaluate(() => {
+  const raw = JSON.parse(localStorage.getItem('bearhunter:v1') || '{"state":{}}');
+  const d = raw.state.desk || {};
+  d.config = { ...(d.config || {}), minAgeMin: 0, maxAgeMin: 1e9, minMcap: 0, maxMcap: 1e15, minVol5m: 0, minLiqAmm: 0, minTxns5m: 0, maxBuySellRatio: 1000, minLiqMcapPct: 0, skipScams: false, minSetup: 0, minPressure: 0, maxFakeCrowd: 1, maxExitRisk: 1, minWorth: 0, trailArmPct: 60, maxDataAgeS: 600 };
+  raw.state.desk = d;
+  localStorage.setItem('bearhunter:v1', JSON.stringify(raw));
+});
+await page.goto(`http://localhost:${PORT}/mesa`);
+await page.waitForTimeout(800);
+await page.getByRole('button', { name: /Iniciar/ }).click();
+await page.waitForTimeout(20000);
+const deskOpened = (await page.locator('text=/há [0-9.]+ min/').count()) > 0 && (await page.getByRole('button', { name: /^Fechar$/ }).count()) > 0;
+await page.screenshot({ path: `${OUT}/13-mesa-posicao.png`, fullPage: true });
+if (deskOpened) await page.getByRole('button', { name: /^Fechar$/ }).click();
+await page.waitForTimeout(1500);
+const deskClosed = await page.evaluate(() => document.body.innerText.match(/Histórico de trades \((\d+)\)/i)?.[1] ?? null);
+const deskEntered = await page.evaluate(() => document.body.innerText.includes('ENTROU'));
+await page.screenshot({ path: `${OUT}/14-mesa-trade.png`, fullPage: true });
+
 const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 const mp = await m.newPage();
 await setup(mp);
@@ -243,7 +264,7 @@ for (const [w, h] of sizes) {
   await c.close();
 }
 
-console.log(JSON.stringify({ deskFunnel, deskTrades, deskPos, analysisOk, yesTab, journalOk, overflowGanhos, overflowAt, alertsText, reportOk, drkAlerts, entrada, farmFound, chartOk, scamBadges, mobileHorizontalOverflow: overflow, errors: errors.filter((e) => !/ERR_FAILED|net::/.test(e)).slice(0, 10) }, null, 2));
+console.log(JSON.stringify({ deskOpened, deskEntered, deskClosed, deskFunnel, deskTrades, deskPos, analysisOk, yesTab, journalOk, overflowGanhos, overflowAt, alertsText, reportOk, drkAlerts, entrada, farmFound, chartOk, scamBadges, mobileHorizontalOverflow: overflow, errors: errors.filter((e) => !/ERR_FAILED|net::/.test(e)).slice(0, 10) }, null, 2));
 await browser.close();
 server.kill();
 process.exit(0);

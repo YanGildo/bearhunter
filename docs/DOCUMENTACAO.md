@@ -129,5 +129,14 @@ Aba para anotar suas operações à mão: par (e CA opcional), entrada e saída 
 - **Pelas carteiras que você viu:** cole 2 a 15 carteiras que trabalham nos pares do operador. O bot lê as últimas transações de cada uma e mostra os tokens em comum, quem comprou nos mesmos segundos e quem vendeu junto, com uma sugestão de papel (marcador: entra primeiro com pouco; fazenda: vende junto).
 - **Pelos holders dos tokens:** cole os CAs dos pares lançados ao mesmo tempo. Mostra as carteiras que seguram vários deles e quanto do supply cada uma tem. Dá para mandar as selecionadas direto para o cruzamento de histórico.
 
+## Mesa de Simulação (só admin)
+Aba **Mesa** (ícone de frasco). Opera com **dinheiro fictício** (banca de $50, entradas de 8%) usando só os pares que o coletor já acompanha — nenhuma ordem real é enviada.
+- **Iniciar / Pausar:** liga a mesa. Ela só roda com a coleta ligada (START) e a aba aberta.
+- **Funil:** cada par passa por filtro grátis → atividade → fatos → juiz → escolha. O juiz dá notas de setup, pressão, risco de falso, saída e se vale a pena; o risco veta (perda diária, stops seguidos, custo maior que a vantagem, dado velho). Uma posição por vez.
+- **Saídas:** stop −6%, trailing de 12% armado em +10%, morte do volume, tempo máximo e dado parado. **Fechar** encerra na hora.
+- **Custos:** taxa de 1% por lado, taxa de prioridade e slippage (maior na bonding curve). Com entradas de ~$4 a ida e volta custa perto de 10%, então a mesa entra pouco com as regras padrão.
+- **Regras:** ajusta todos os números. **Zerar banca** recomeça do zero.
+- Painéis: patrimônio, resultado, hoje, operações, acerto, fator de lucro, taxas, queda máxima, curva do patrimônio, posição aberta, funil, decisões recentes, risco, histórico (exporta CSV), calibração (as notas do juiz acertam?) e escada de confiança.
+
 ## Versão 2 (planejado)
 Ganhadores, Snipe Desk, Telegram, contas de usuário, coleta sempre ligada num servidor (inclusive o rastreio de operadores).

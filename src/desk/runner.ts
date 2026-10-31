@@ -80,12 +80,12 @@ class DeskRunner {
   }
   pause() {
     this.patch((d) => ({ ...d, running: false }));
-    this.candidates.clear();
+    this.clearCandidates();
   }
   reset() {
     const cfg = getState().desk.config;
     this.bench.clear();
-    this.candidates.clear();
+    this.clearCandidates();
     this.lastShadowAt.clear();
     useStore.setState({ desk: freshDeskState(cfg), deskLive: { ...emptyLive() } });
   }
@@ -174,7 +174,7 @@ class DeskRunner {
     if (d.running && !d.position && !this.opening && this.candidates.size) this.pick(now);
     else if (d.position && this.candidates.size) {
       for (const cand of this.candidates.values()) this.logDecision(cand.s, 'escolha', true, 'passaria — já há uma posição aberta', cand.answers);
-      this.candidates.clear();
+      this.clearCandidates();
     }
     // trava por perda diária
     if (d.running && !d.lockedUntil) {
@@ -195,7 +195,7 @@ class DeskRunner {
 
   private pick(now: number) {
     const list = [...this.candidates.values()].filter((c) => now - c.s.at <= getState().desk.config.maxDataAgeS * 1000);
-    this.candidates.clear();
+    this.clearCandidates();
     if (!list.length) return;
     list.sort((a, b) => (b.answers.worth ?? 0) - (a.answers.worth ?? 0));
     const [best, ...rest] = list;
@@ -345,6 +345,12 @@ class DeskRunner {
     const f = live.funnel[stage];
     const funnel = stage === 'escolha' ? { ...live.funnel, escolha: { in: f.in + 1, out: f.out + (passed && /ENTROU/.test(reason) ? 0 : 1) } } : live.funnel;
     useStore.setState({ deskLive: { ...live, funnel, decisions: [decision(s, stage, passed, reason, answers), ...live.decisions].slice(0, 200) } });
+  }
+
+  private clearCandidates() {
+    this.candidates.clear();
+    const live = getState().deskLive;
+    if (live.candidates) useStore.setState({ deskLive: { ...live, candidates: 0 } });
   }
 
   private patch(fn: (d: DeskState) => DeskState) {
