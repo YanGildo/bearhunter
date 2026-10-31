@@ -128,7 +128,7 @@ export default defineConfig([
         { logger: "log.warn()/log.error() de @/services/log" },
       ],
       "quality/no-direct-data-access": [
-        "warn", // linha de base: 1 (src/pages/Admin.tsx)
+        "error",
         {
           modules: ["@/services/supabase"],
           bindings: ["supabase"],

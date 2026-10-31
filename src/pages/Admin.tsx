@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Clock, Radar, RefreshCw, Search, ShieldX, Trash2, Users } from 'lucide-react';
-import { supabase, type Profile } from '@/services/supabase';
+import type { Profile } from '@/services/supabase';
+import { deleteUser, listProfiles, updateProfile } from '@/services/adminUsers';
 import { useAuth } from '@/state/auth';
 import { Switch, toast } from '@/ui/primitives';
 import { cn } from '@/lib/cn';
@@ -30,31 +31,31 @@ export default function Admin() {
   const [f, setF] = useState<Filter>('all');
 
   const load = useCallback(async () => {
-    if (!supabase) return;
-    const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
-    if (error) setErr(error.message);
-    else setRows(data as Profile[]);
+    const res = await listProfiles();
+    if (!res) return;
+    if (res.error) setErr(res.error);
+    else setRows(res.data);
   }, []);
   useEffect(() => {
     void load();
   }, [load]);
 
   const update = async (id: string, patch: Partial<Profile>, ok: string) => {
-    if (!supabase) return;
-    const { error } = await supabase.from('profiles').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id);
-    if (error) return toast(`Erro: ${error.message}`);
+    const res = await updateProfile(id, patch);
+    if (!res) return;
+    if (res.error) return toast(`Erro: ${res.error}`);
     toast(ok);
     setRows((r) => (r ?? []).map((x) => (x.id === id ? { ...x, ...patch } : x)));
   };
 
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const remove = async (r: Profile) => {
-    if (!supabase) return;
-    const { error } = await supabase.rpc('admin_delete_user', { target: r.id });
+    const res = await deleteUser(r.id);
+    if (!res) return;
     setConfirmDel(null);
-    if (error) {
-      if (/function .*admin_delete_user|Could not find the function/i.test(error.message)) return toast('Falta rodar o SQL 002_admin.sql no Supabase para liberar a exclusão.');
-      return toast(`Erro: ${error.message}`);
+    if (res.error) {
+      if (/function .*admin_delete_user|Could not find the function/i.test(res.error)) return toast('Falta rodar o SQL 002_admin.sql no Supabase para liberar a exclusão.');
+      return toast(`Erro: ${res.error}`);
     }
     toast(`${r.email ?? 'Usuário'} excluído`);
     setRows((rs) => (rs ?? []).filter((x) => x.id !== r.id));
