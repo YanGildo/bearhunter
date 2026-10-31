@@ -46,6 +46,8 @@ Fonte externa → src/adapters/<fonte>/ (transporte + normalização + capabilit
 - `npm run dev` — desenvolvimento
 - `npm test` — testes do motor e dos adapters (vitest)
 - `npm run typecheck` / `npm run build`
+- `npm run lint` — ESLint rápido (portões de qualidade: arquivo ≤ 350 linhas, sem `console` direto, UI sem Supabase direto, UI sem `src/adapters/`). Regras com dívida estão em `warn` com a linha de base comentada em `eslint.config.mjs`; não suba limites para passar. `npm run lint:typed` = camada com tipos (~14 s).
+- As regras em `eslint-rules/*.cjs` são cópias exatas do vibe-coding-toolkit (rev. 21b71b6): não edite.
 - `npm run build && node scripts/smoke.mjs <pasta>` — teste de ponta a ponta com Playwright (rede interceptada) + screenshots
 
 ## Interface (referência: prints do BearHunter antigo)
