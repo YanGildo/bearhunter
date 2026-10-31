@@ -52,8 +52,7 @@ export default defineConfig([
     },
   },
 
-  // Linha de base medida em 2026-10-31 (npm run lint). Regra com violações começa em
-  // "warn" com a contagem ao lado; volta para "error" quando a contagem zerar.
+  // Regras que tinham dívida na medição de 2026-10-31 e foram zeradas no mesmo dia: agora "error".
   {
     rules: {
       "@typescript-eslint/no-non-null-assertion": "error", // nos testes use must() de @/testing/must

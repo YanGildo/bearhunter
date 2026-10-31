@@ -46,7 +46,7 @@ Fonte externa → src/adapters/<fonte>/ (transporte + normalização + capabilit
 - `npm run dev` — desenvolvimento
 - `npm test` — testes do motor e dos adapters (vitest)
 - `npm run typecheck` / `npm run build`
-- `npm run lint` — ESLint rápido (portões de qualidade: arquivo ≤ 350 linhas, sem `console` direto, UI sem Supabase direto, UI sem `src/adapters/`). Regras com dívida estão em `warn` com a linha de base comentada em `eslint.config.mjs`; não suba limites para passar. `npm run lint:typed` = camada com tipos (~14 s).
+- `npm run lint` — ESLint rápido (portões de qualidade: arquivo ≤ 350 linhas, sem `console` direto, UI sem Supabase direto, UI sem `src/adapters/`). Está em 0 avisos. Os limites de complexidade/tamanho de função foram afrouxados por decisão do dono (complexidade 20, instruções 30, parâmetros 6) e os arquivos que já passavam disso têm um "teto de não piora" na config; 5 arquivos acima de 350 linhas estão na lista `ignore` da regra (dívida conhecida). Não suba esses números para passar — divida o código. `console` só via `@/services/log`; remoção de chave em registros via `dropKey()` (`@/lib/records`); nos testes use `must()` (`@/testing/must`) em vez de `!`. `npm run lint:typed` = camada com tipos (~14 s).
 - As regras em `eslint-rules/*.cjs` são cópias exatas do vibe-coding-toolkit (rev. 21b71b6): não edite.
 - `npm run build && node scripts/smoke.mjs <pasta>` — teste de ponta a ponta com Playwright (rede interceptada) + screenshots
 
