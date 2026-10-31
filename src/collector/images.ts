@@ -38,7 +38,8 @@ export function wantImage(address: string) {
 
 function pump() {
   while (inflight < 3 && queue.length) {
-    const a = queue.shift()!;
+    const a = queue.shift();
+    if (a === undefined) break;
     inflight++;
     void resolve(a).finally(() => {
       inflight--;

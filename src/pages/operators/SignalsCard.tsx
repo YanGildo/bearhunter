@@ -15,6 +15,7 @@ type SigFilter = 'all' | 'entrada' | 'fazenda' | 'despejo' | 'transferencia' | '
 
 function SignalRow({ s, now }: { s: OperatorSignal; now: number }) {
   const meta = SIGNAL_META[s.kind];
+  const mint = s.mint;
   const scam = useStore((st) => (s.mint ? !!st.scams[s.mint] : false));
   const tokenSym = useStore((st) => (s.mint ? st.tokens[s.mint]?.meta.symbol ?? s.symbol : s.symbol));
   const mcapNow = useStore((st) => (s.mint ? st.tokens[s.mint]?.lastObservation?.marketCapUsd ?? null : null));
@@ -41,25 +42,25 @@ function SignalRow({ s, now }: { s: OperatorSignal; now: number }) {
         {mcapNow != null && <span>agora {fmtUsd(mcapNow)}</span>}
         {s.wallets.length > 0 && <span>{s.wallets.slice(0, 4).map((w) => shortAddr(w)).join(', ')}{s.wallets.length > 4 ? ` +${s.wallets.length - 4}` : ''}</span>}
       </div>
-      {s.mint && (
+      {mint && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold">
-          <button className="flex items-center gap-1 text-warn hover:underline" onClick={() => openChart(s.mint!)}>
+          <button className="flex items-center gap-1 text-warn hover:underline" onClick={() => openChart(mint)}>
             <LineChart size={12} /> Gráfico
           </button>
-          <a className="flex items-center gap-1 text-up hover:underline" href={gmgnUrl(s.mint)} target="_blank" rel="noreferrer">
+          <a className="flex items-center gap-1 text-up hover:underline" href={gmgnUrl(mint)} target="_blank" rel="noreferrer">
             <ExternalLink size={12} /> GMGN
           </a>
-          <a className="flex items-center gap-1 text-initial hover:underline" href={axiomUrl(s.mint)} target="_blank" rel="noreferrer">
+          <a className="flex items-center gap-1 text-initial hover:underline" href={axiomUrl(mint)} target="_blank" rel="noreferrer">
             <ExternalLink size={12} /> Axiom
           </a>
-          <a className="flex items-center gap-1 text-warn hover:underline" href={dexUrl(s.mint)} target="_blank" rel="noreferrer">
+          <a className="flex items-center gap-1 text-warn hover:underline" href={dexUrl(mint)} target="_blank" rel="noreferrer">
             <ExternalLink size={12} /> DexScreener
           </a>
-          <button className="flex items-center gap-1 text-muted hover:text-fg" onClick={() => void copyText(s.mint!).then(() => toast('CA copiado'))}>
+          <button className="flex items-center gap-1 text-muted hover:text-fg" onClick={() => void copyText(mint).then(() => toast('CA copiado'))}>
             <Copy size={12} /> CA
           </button>
           <span className="ml-auto">
-            <Verdict mint={s.mint} />
+            <Verdict mint={mint} />
           </span>
           {s.kind === 'transferencia' && s.wallets[1] && !knownCp && (
             <button

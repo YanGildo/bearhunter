@@ -234,7 +234,8 @@ export function PresetModal() {
   const setInd = (n: IndicatorConfig) => setDraftInd(draftInd.map((x) => (x.id === n.id ? n : x)));
 
   // campos comuns (preset nativo ou indicador)
-  const common = ind ?? p!;
+  // sempre há um dos dois: a aba é um preset nativo (p) ou um indicador existente (ind)
+  const common = (ind ?? p) as PresetConfig | IndicatorConfig;
   const setCommon = (patch: Partial<PresetConfig & IndicatorConfig>) => {
     if (ind) setInd({ ...ind, ...patch } as IndicatorConfig);
     else if (p) setDraft({ ...draft, [tab]: { ...p, ...patch } as PresetConfig });

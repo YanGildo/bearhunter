@@ -336,19 +336,19 @@ export interface CalibrationBucket {
 
 /** "Vale a pena" × resultado real 15 min depois (shadow). */
 export function calibration(records: ShadowRecord[]): { buckets: CalibrationBucket[]; brier: number | null; n: number } {
-  const done = records.filter((r) => r.ret15 != null && r.worth != null);
+  const done = records.filter((r): r is ShadowRecord & { ret15: number; worth: number } => r.ret15 != null && r.worth != null);
   const edges = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0001];
   const buckets: CalibrationBucket[] = [];
   for (let i = 0; i < edges.length - 1; i++) {
-    const inB = done.filter((r) => r.worth! >= edges[i] && r.worth! < edges[i + 1]);
+    const inB = done.filter((r) => r.worth >= edges[i] && r.worth < edges[i + 1]);
     buckets.push({
       from: edges[i],
       to: Math.min(1, edges[i + 1]),
       n: inB.length,
-      hitRate: inB.length ? (inB.filter((r) => r.ret15! > 0).length / inB.length) * 100 : null,
-      avgRet15: inB.length ? inB.reduce((s, r) => s + r.ret15!, 0) / inB.length : null,
+      hitRate: inB.length ? (inB.filter((r) => r.ret15 > 0).length / inB.length) * 100 : null,
+      avgRet15: inB.length ? inB.reduce((s, r) => s + r.ret15, 0) / inB.length : null,
     });
   }
-  const brier = done.length ? done.reduce((s, r) => s + (r.worth! - (r.ret15! > 0 ? 1 : 0)) ** 2, 0) / done.length : null;
+  const brier = done.length ? done.reduce((s, r) => s + (r.worth - (r.ret15 > 0 ? 1 : 0)) ** 2, 0) / done.length : null;
   return { buckets, brier, n: done.length };
 }

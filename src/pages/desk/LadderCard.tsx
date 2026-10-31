@@ -9,11 +9,12 @@ export function LadderCard({ profitAfterFees }: { profitAfterFees: number }) {
   const trades = useStore((s) => s.desk.trades.length);
   const shadow = useStore((s) => s.desk.shadow);
   const measured = shadow.filter((r) => r.ret15 != null).length;
+  const brier = calibration(shadow).brier;
   const checks = [
     { ok: measured >= 200, l: `≥ 200 decisões shadow medidas (${measured})` },
     { ok: trades >= 50, l: `≥ 50 trades simulados (${trades})` },
     { ok: trades >= 50 && profitAfterFees > 0, l: `lucro depois das taxas (${money(profitAfterFees, true)})` },
-    { ok: measured >= 200 && calibration(shadow).brier != null && calibration(shadow).brier! < 0.25, l: 'calibração melhor que chute (Brier < 0,25)' },
+    { ok: measured >= 200 && brier != null && brier < 0.25, l: 'calibração melhor que chute (Brier < 0,25)' },
   ];
   const rungs = ['Backtest', 'Paper', 'Shadow', 'Micro', 'Escala'];
   return (
