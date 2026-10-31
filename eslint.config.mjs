@@ -95,17 +95,34 @@ export default defineConfig([
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
-      // Orçamento de tamanho/complexidade: sempre "warn" (conversa sobre fatoração, não portão).
-      complexity: ["warn", 12], // linha de base: 49
-      "max-depth": ["warn", 4], // linha de base: 0
-      "max-statements": ["warn", 20], // linha de base: 20
-      "max-params": ["warn", 4], // linha de base: 12
+      // Orçamento de tamanho/complexidade — AFROUXADO em 2026-10-31 por decisão do dono do projeto
+      // (burn-down, opção C). Isto é MUDANÇA DE REGRA, não código mais limpo: os limites antigos eram
+      // complexidade 12, instruções 20, parâmetros 4. Arquivos que passam destes limites estão no
+      // bloco "teto de não piora" mais abaixo.
+      complexity: ["warn", 20],
+      "max-depth": ["warn", 4],
+      "max-statements": ["warn", 30],
+      "max-params": ["warn", 6],
       "max-lines-per-function": [
-        "warn", // linha de base: 4
+        "warn",
         { max: 150, skipBlankLines: true, skipComments: true },
       ],
-      "max-nested-callbacks": ["warn", 3], // linha de base: 1
-      "quality/max-lines": ["warn", { max: 350 }], // linha de base: 8 arquivos
+      "max-nested-callbacks": ["warn", 3],
+      // Limite de 350 linhas NÃO foi aumentado. Os arquivos abaixo são dívida conhecida (linha de base
+      // da própria regra); dividir cada um e tirá-lo da lista (ver docs do toolkit, prompt 09).
+      "quality/max-lines": [
+        "error",
+        {
+          max: 350,
+          ignore: [
+            "src/operators/tracker.ts", // 653 linhas
+            "src/pages/Analysis.tsx", // 392
+            "src/desk/runner.ts", // 373
+            "src/ui/PresetModal.tsx", // 373
+            "src/desk/engine.ts", // 355
+          ],
+        },
+      ],
       "quality/no-direct-console": [
         "warn", // linha de base: 4
         { logger: "um helper de log do projeto (ainda não existe)" },
@@ -121,6 +138,29 @@ export default defineConfig([
       ],
     },
   },
+  // ---- Teto de não piora (burn-down opção C, 2026-10-31) ----
+  // Cada arquivo abaixo tem hoje uma função acima do limite geral. O teto é o pior valor atual
+  // daquele arquivo: ele não pode piorar. Ao refatorar, baixe o número ou apague a linha.
+  { files: ["src/analysis/score.ts"], rules: {"complexity": ["warn", 50], "max-statements": ["warn", 32]} },
+  { files: ["src/collector/alerting.ts"], rules: {"complexity": ["warn", 36], "max-statements": ["warn", 33], "max-params": ["warn", 8]} },
+  { files: ["src/collector/collector.ts"], rules: {"complexity": ["warn", 38], "max-statements": ["warn", 52]} },
+  { files: ["src/collector/universeRules.ts"], rules: {"complexity": ["warn", 21]} },
+  { files: ["src/desk/engine.ts"], rules: {"complexity": ["warn", 27], "max-params": ["warn", 7]} },
+  { files: ["src/desk/runner.ts"], rules: {"max-statements": ["warn", 31]} },
+  { files: ["src/domain/engine.ts"], rules: {"max-statements": ["warn", 60], "complexity": ["warn", 59]} },
+  { files: ["src/operators/crossWallets.ts"], rules: {"complexity": ["warn", 21]} },
+  { files: ["src/operators/parseTx.ts"], rules: {"max-statements": ["warn", 34], "complexity": ["warn", 39]} },
+  { files: ["src/operators/tracker.ts"], rules: {"complexity": ["warn", 41], "max-statements": ["warn", 44]} },
+  { files: ["src/pages/Analysis.tsx"], rules: {"max-lines-per-function": ["warn", {"max": 179, "skipBlankLines": true, "skipComments": true}], "complexity": ["warn", 45]} },
+  { files: ["src/pages/Journal.tsx"], rules: {"max-lines-per-function": ["warn", {"max": 213, "skipBlankLines": true, "skipComments": true}]} },
+  { files: ["src/pages/operators/TokensCard.tsx"], rules: {"complexity": ["warn", 27]} },
+  { files: ["src/services/cloudSync.ts"], rules: {"complexity": ["warn", 23]} },
+  { files: ["src/state/store.ts"], rules: {"complexity": ["warn", 22]} },
+  { files: ["src/ui/ControlBar.tsx"], rules: {"max-lines-per-function": ["warn", {"max": 166, "skipBlankLines": true, "skipComments": true}]} },
+  { files: ["src/ui/OperatorToaster.tsx"], rules: {"max-nested-callbacks": ["warn", 4]} },
+  { files: ["src/ui/PresetModal.tsx"], rules: {"max-lines-per-function": ["warn", {"max": 161, "skipBlankLines": true, "skipComments": true}]} },
+  { files: ["src/ui/alerts/AlertsPanel.tsx"], rules: {"complexity": ["warn", 24]} },
+  { files: ["src/ui/watchlist/TokenCard.tsx"], rules: {"complexity": ["warn", 43]} },
   {
     files: testFiles,
     plugins: { quality },
