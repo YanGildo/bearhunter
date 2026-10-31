@@ -234,14 +234,13 @@ export default function Journal() {
             <div className="divide-y divide-line">
               {shown.map((e) => {
                 const p = e.sell - e.buy;
-                const ca = e.ca;
                 return (
                   <div key={e.id} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2', editing === e.id && 'bg-primary/10')}>
                     <div className="min-w-[140px] flex-1">
                       <div className="flex items-center gap-1.5 text-[13px] font-semibold">
                         ${e.symbol}
-                        {ca && (
-                          <button className="text-dim hover:text-fg" title={`Copiar CA ${e.ca}`} onClick={() => void copyText(ca).then(() => toast('CA copiado'))}>
+                        {e.ca && (
+                          <button className="text-dim hover:text-fg" title={`Copiar CA ${e.ca}`} onClick={() => e.ca && void copyText(e.ca).then(() => toast('CA copiado'))}>
                             <Copy size={11} />
                           </button>
                         )}

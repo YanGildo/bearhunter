@@ -122,6 +122,7 @@ describe('indicadores', () => {
 });
 
 import { crossWallets } from './crossWallets';
+import { must } from '@/testing/must';
 describe('crossWallets', () => {
   const mv = (wallet: string, mint: string, kind: 'buy' | 'sell', at: number, sol: number) => ({ signature: `${wallet}${mint}${kind}${at}`, wallet, mint, kind, tokenAmount: 1, solAmount: sol, at, venue: 'pump' as const, counterparty: null });
   it('acha tokens em comum, compra junto e venda junto', () => {
@@ -133,13 +134,13 @@ describe('crossWallets', () => {
     ]);
     const r = crossWallets(m, 10);
     expect(r.shared.map((s) => s.mint).sort()).toEqual(['X', 'Y']);
-    const x = r.shared.find((s) => s.mint === 'X')!;
+    const x = must(r.shared.find((s) => s.mint === 'X'));
     expect(x.buySpreadS).toBe(4);
     expect(x.sellSpreadS).toBe(1);
-    const a = r.wallets.find((w) => w.wallet === 'A')!;
+    const a = must(r.wallets.find((w) => w.wallet === 'A'));
     expect(a.shared).toBe(2);
     expect(a.hint).toBe('marcador');
-    expect(r.wallets.find((w) => w.wallet === 'B')!.syncSells).toBe(2);
-    expect(r.wallets.find((w) => w.wallet === 'B')!.hint).toBe('fazenda');
+    expect(must(r.wallets.find((w) => w.wallet === 'B')).syncSells).toBe(2);
+    expect(must(r.wallets.find((w) => w.wallet === 'B')).hint).toBe('fazenda');
   });
 });

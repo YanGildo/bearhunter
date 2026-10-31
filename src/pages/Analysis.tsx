@@ -124,7 +124,6 @@ function Box({ title, children }: { title: string; children: React.ReactNode }) 
 
 function Panel({ e }: { e: AnalysisEntry }) {
   const a = e.data;
-  const ca = a.ca;
   const r = useMemo(() => riskScore(a), [a]);
   const live = useStore((s) => (a.ca ? s.tokens[a.ca] : undefined));
   const tier = TIER_META[r.tier];
@@ -138,19 +137,19 @@ function Panel({ e }: { e: AnalysisEntry }) {
         <TokenLogo src={live?.meta.imageUrl} symbol={a.token} address={a.ca} size={34} />
         <div className="min-w-0">
           <div className="text-[18px] font-bold leading-tight">${a.token ?? '—'}</div>
-          {ca && (
-            <button className="num flex items-center gap-1 text-[10.5px] text-dim hover:text-fg" onClick={() => void copyText(ca).then(() => toast('CA copiado'))}>
-              {shortAddr(ca, 6)} <Copy size={10} />
+          {a.ca && (
+            <button className="num flex items-center gap-1 text-[10.5px] text-dim hover:text-fg" onClick={() => a.ca && void copyText(a.ca).then(() => toast('CA copiado'))}>
+              {shortAddr(a.ca, 6)} <Copy size={10} />
             </button>
           )}
         </div>
         <div className="ml-auto flex flex-wrap gap-1.5">
-          {ca && (
+          {a.ca && (
             <>
               <button className="btn h-8" onClick={() => openChart(a)}>
                 <LineChart size={12} /> Gráfico
               </button>
-              <a className="btn h-8" href={gmgnUrl(ca)} target="_blank" rel="noreferrer">
+              <a className="btn h-8" href={gmgnUrl(a.ca)} target="_blank" rel="noreferrer">
                 <ExternalLink size={12} /> GMGN
               </a>
               {!live && (
@@ -158,7 +157,7 @@ function Panel({ e }: { e: AnalysisEntry }) {
                   className="btn h-8"
                   title="Acompanhar o volume deste token no Dashboard"
                   onClick={() => {
-                    collector.addToken(ca, 'manual', { symbol: a.token });
+                    if (a.ca) collector.addToken(a.ca, 'manual', { symbol: a.token });
                     toast('Adicionado à Watchlist');
                   }}
                 >

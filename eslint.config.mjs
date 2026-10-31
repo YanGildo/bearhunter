@@ -56,7 +56,7 @@ export default defineConfig([
   // "warn" com a contagem ao lado; volta para "error" quando a contagem zerar.
   {
     rules: {
-      "@typescript-eslint/no-non-null-assertion": "warn", // linha de base: 26
+      "@typescript-eslint/no-non-null-assertion": "error", // nos testes use must() de @/testing/must
       "@typescript-eslint/no-dynamic-delete": "error", // remoção em registros: use dropKey() de @/lib/records
       "@typescript-eslint/no-explicit-any": "error",
     },

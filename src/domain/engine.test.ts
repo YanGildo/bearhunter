@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { evaluateRevival, evaluateTimeframe, findPrevious } from './engine';
 import { defaultPresets, DEFAULT_REVIVAL } from './presets';
 import type { MarketObservation, WindowMetrics } from './types';
+import { must } from '@/testing/must';
 
 const W = (v: Partial<WindowMetrics> = {}): WindowMetrics => ({ volumeUsd: null, buys: null, sells: null, priceChangePct: null, ...v });
 
@@ -46,7 +47,7 @@ describe('evaluateTimeframe', () => {
     const r = evaluateTimeframe('strong', '5m', strong, cur, [prev]);
     expect(r.candidates).toHaveLength(1);
     expect(r.candidates[0].direction).toBe('buy');
-    expect(Math.round(r.candidates[0].volRisePct!)).toBe(125);
+    expect(Math.round(must(r.candidates[0].volRisePct))).toBe(125);
   });
 
   it('volume alto com preço caindo nunca vira Buy', () => {

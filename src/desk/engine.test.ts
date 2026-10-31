@@ -16,6 +16,7 @@ import {
   tradeCut,
   updateAndCheckExit,
 } from './engine';
+import { must } from '@/testing/must';
 
 const T0 = 1_800_000_000_000;
 const W = (v: Partial<WindowMetrics> = {}): WindowMetrics => ({ volumeUsd: null, buys: null, sells: null, priceChangePct: null, ...v });
@@ -75,7 +76,7 @@ describe('juiz + política', () => {
   it('tendência com pressão e setup entra', () => {
     const a = judge(good());
     expect(a.regime).toBe('tendencia');
-    expect(a.pressure!).toBeGreaterThan(0.8);
+    expect(must(a.pressure)).toBeGreaterThan(0.8);
     expect(policy(a, C).enter).toBe(true);
   });
   it('preço caindo não é tendência e não entra', () => {
@@ -148,13 +149,13 @@ describe('métricas', () => {
     const st = deskStats([win, loss], [{ t: T0, v: 50 }, { t: T0 + 1, v: 52 }, { t: T0 + 2, v: 49 }], T0);
     expect(st.trades).toBe(2);
     expect(st.winRate).toBe(50);
-    expect(st.profitFactor!).toBeGreaterThan(1);
+    expect(must(st.profitFactor)).toBeGreaterThan(1);
     expect(st.maxDrawdownPct).toBeCloseTo((3 / 52) * 100, 1);
     const cal = calibration([
       { id: '1', at: T0, token: 'a', symbol: null, price: 1, worth: 0.75, pressure: 0.8, ret5: 1, ret15: 5, ret60: null },
       { id: '2', at: T0, token: 'b', symbol: null, price: 1, worth: 0.72, pressure: 0.8, ret5: 1, ret15: -5, ret60: null },
     ]);
     expect(cal.n).toBe(2);
-    expect(cal.buckets.find((b) => b.from === 0.7)!.hitRate).toBe(50);
+    expect(must(cal.buckets.find((b) => b.from === 0.7)).hitRate).toBe(50);
   });
 });

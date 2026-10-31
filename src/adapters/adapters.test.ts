@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizePair, selectPrimaryPair, type DsPair } from './dexscreener/normalize';
 import { parsePumpPortalMessage, BoundedSet } from './pumpportal/stream';
 import { ipfsToHttp } from '@/collector/images';
+import { must } from '@/testing/must';
 
 const TOKEN = 'MintAAA111pump';
 
@@ -26,7 +27,7 @@ const pool: DsPair = {
 
 describe('DexScreener normalize', () => {
   it('bonding curve sem liquidez fica null, não zero', () => {
-    const o = normalizePair(curve, 1)!;
+    const o = must(normalizePair(curve, 1));
     expect(o.liquidityUsd).toBeNull();
     expect(o.windows['5m'].volumeUsd).toBe(1200);
     expect(o.windows['24h'].volumeUsd).toBeNull();
@@ -34,10 +35,10 @@ describe('DexScreener normalize', () => {
   });
 
   it('marketCap ausente usa fdv marcado como fallback', () => {
-    const o = normalizePair({ ...curve, marketCap: undefined, fdv: 99 }, 1)!;
+    const o = must(normalizePair({ ...curve, marketCap: undefined, fdv: 99 }, 1));
     expect(o.marketCapUsd).toBe(99);
     expect(o.mcapBasis).toBe('fdv_fallback');
-    const n = normalizePair({ ...curve, marketCap: undefined }, 1)!;
+    const n = must(normalizePair({ ...curve, marketCap: undefined }, 1));
     expect(n.marketCapUsd).toBeNull();
     expect(n.mcapBasis).toBeNull();
   });
