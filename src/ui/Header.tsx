@@ -7,8 +7,7 @@ import { cn } from '@/lib/cn';
 import { deskRunner } from '@/desk/runner';
 import { Popover, useNow } from './primitives';
 import { fmtAge, fmtTime } from '@/domain/num';
-import type { SourceHealth } from '@/adapters/types';
-import { collector } from '@/collector/collector';
+import { collector, type SourceHealth } from '@/collector/collector';
 
 export function BrandLogo() {
   return (

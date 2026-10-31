@@ -48,7 +48,7 @@ export default defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },
     rules: {
-      "react-hooks/exhaustive-deps": "warn", // linha de base: 2
+      "react-hooks/exhaustive-deps": "error",
     },
   },
 
@@ -58,21 +58,21 @@ export default defineConfig([
     rules: {
       "@typescript-eslint/no-non-null-assertion": "warn", // linha de base: 26
       "@typescript-eslint/no-dynamic-delete": "warn", // linha de base: 15
-      "@typescript-eslint/no-explicit-any": "warn", // linha de base: 1 (vite.config.ts)
+      "@typescript-eslint/no-explicit-any": "error",
     },
   },
 
   {
-    plugins: { "import-x": importX, "import-x-debt": importX },
+    plugins: { "import-x": importX },
     settings: {
       "import-x/resolver-next": [createTypeScriptImportResolver()],
     },
     rules: {
       "import-x/no-unresolved": "error",
       "import-x/no-duplicates": "error",
-      // linha de base: 2 (src/pages/Settings.tsx, src/ui/Header.tsx)
-      "import-x-debt/no-restricted-paths": [
-        "warn",
+      // Fronteira do CLAUDE.md: "Componentes de UI nunca importam de src/adapters/" (dívida zerada em 2026-10-31).
+      "import-x/no-restricted-paths": [
+        "error",
         {
           zones: [
             {
@@ -90,7 +90,7 @@ export default defineConfig([
     rules: {
       "no-empty": ["error", { allowEmptyCatch: true }],
       "no-var": "error",
-      "prefer-const": "warn", // linha de base: 1
+      "prefer-const": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
@@ -124,8 +124,8 @@ export default defineConfig([
         },
       ],
       "quality/no-direct-console": [
-        "warn", // linha de base: 4
-        { logger: "um helper de log do projeto (ainda não existe)" },
+        "error",
+        { logger: "log.warn()/log.error() de @/services/log" },
       ],
       "quality/no-direct-data-access": [
         "warn", // linha de base: 1 (src/pages/Admin.tsx)
@@ -137,6 +137,11 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    // o adaptador de log é o único lugar que pode usar console. Fica DEPOIS do bloco que liga a regra.
+    files: ["src/services/log.ts"],
+    rules: { "quality/no-direct-console": "off" },
   },
   // ---- Teto de não piora (burn-down opção C, 2026-10-31) ----
   // Cada arquivo abaixo tem hoje uma função acima do limite geral. O teto é o pior valor atual
@@ -175,7 +180,6 @@ export default defineConfig([
       "max-lines-per-function": "off",
       "max-nested-callbacks": "off",
       "import-x/no-restricted-paths": "off",
-      "import-x-debt/no-restricted-paths": "off",
     },
   },
   {

@@ -4,11 +4,10 @@ import { Download, Play, Trash2, Upload, PlugZap, RefreshCw } from 'lucide-react
 import { useStore } from '@/state/store';
 import { store as db } from '@/storage/db';
 import { allSounds, forgetSoundUrl, playSound, unlockAudio, type SoundOption } from '@/services/sound';
-import { collector } from '@/collector/collector';
+import { collector, DEXSCREENER_DEFAULT_BASE } from '@/collector/collector';
 import { operatorTracker } from '@/operators/tracker';
 import { useAuth } from '@/state/auth';
 import { setSoundGlobal } from '@/services/globalSounds';
-import { DEXSCREENER_DEFAULT_BASE } from '@/adapters/dexscreener/client';
 import { SourceRow } from '@/ui/Header';
 import { Switch, toast } from '@/ui/primitives';
 import { exportConfig, importConfig } from '@/services/backup';

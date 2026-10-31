@@ -1,6 +1,7 @@
 // Persistência local no navegador (IndexedDB). Nada sai do aparelho.
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Alert, MarketObservation } from '@/domain/types';
+import { log } from '@/services/log';
 
 export interface SoundRecord {
   id: string;
@@ -37,7 +38,7 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await fn();
   } catch (e) {
-    console.warn('[db]', e);
+    log.warn('[db]', e);
     return fallback;
   }
 }

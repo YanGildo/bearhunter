@@ -61,7 +61,7 @@ export class TokenUniverse {
       return false;
     }
     if (!manual && d?.symbol && BLUE_CHIPS.has(d.symbol.toUpperCase())) return false;
-    let tokens = { ...s.tokens };
+    const tokens = { ...s.tokens };
     const cap = maxTokens();
     const count = Object.keys(tokens).length;
     if (count >= cap) {

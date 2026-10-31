@@ -170,8 +170,15 @@ function TokenHistory({ token }: { token: string }) {
   const t = useStore((s) => s.tokens[token]);
   const alerts = useStore((s) => s.alerts.filter((a) => a.tokenAddress === token));
   const lastCycle = useStore((s) => s.lastCycleAt);
-  const hist = useMemo(() => [...collector.getHistory(token)].reverse().slice(0, 120), [token, lastCycle]);
-  const debug = useMemo(() => collector.getDebug(token), [token, lastCycle]);
+  // lastCycle não é lido: ele só força recalcular a cada ciclo do coletor (o histórico vive fora da store)
+  const hist = useMemo(() => {
+    void lastCycle;
+    return [...collector.getHistory(token)].reverse().slice(0, 120);
+  }, [token, lastCycle]);
+  const debug = useMemo(() => {
+    void lastCycle;
+    return collector.getDebug(token);
+  }, [token, lastCycle]);
   return (
     <div className="space-y-4 p-3">
       <div>

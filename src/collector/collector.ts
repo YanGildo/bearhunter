@@ -15,6 +15,9 @@ import { HISTORY_MAX_MS, ObservationHistory, SNAPSHOT_RETENTION_MS } from './obs
 import { Graveyard } from './graveyard';
 import { TokenUniverse } from './tokenUniverse';
 import { operatorHooks } from '@/operators/hooks';
+import { log } from '@/services/log';
+export { DEXSCREENER_DEFAULT_BASE } from '@/adapters/dexscreener/client';
+export type { SourceHealth } from '@/adapters/types';
 
 const MAX_CONCURRENT = 4;
 
@@ -270,12 +273,12 @@ class Collector {
       try {
         operatorHooks.onObservation?.(next, o, prevHist);
       } catch (e) {
-        console.warn('[operators]', e);
+        log.warn('[operators]', e);
       }
       try {
         deskHooks.onObservation?.(next, o, prevHist);
       } catch (e) {
-        console.warn('[mesa]', e);
+        log.warn('[mesa]', e);
       }
       this.history.record(t.address, o, now);
     }
