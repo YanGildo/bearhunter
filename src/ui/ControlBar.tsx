@@ -67,7 +67,7 @@ function GlobalSearch() {
   }, []);
 
   return (
-    <div ref={box} className="relative min-w-[180px] flex-1 lg:max-w-[360px]">
+    <div ref={box} className="relative min-w-0 flex-1 sm:min-w-[180px] lg:max-w-[360px]">
       <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-dim" />
       <input
         value={q}
@@ -290,7 +290,7 @@ export function ControlBar() {
         </select>
       </label>
       <span className="num text-[10px] text-dim">Últ: {last ? `há ${fmtAge(last, now)}` : '—'}</span>
-      <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5">
+      <div className="flex w-full min-w-0 items-center justify-end gap-1.5 sm:ml-auto sm:w-auto sm:flex-1">
         <GlobalSearch />
         <Menu.Root>
           <Menu.Trigger asChild>

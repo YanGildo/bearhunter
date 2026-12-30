@@ -58,3 +58,7 @@ body {
 
 @keyframes flash-in { from { background-color: hsl(var(--primary) / .18); } to { background-color: transparent; } }
 .flash-in { animation: flash-in 1.6s ease-out; }
+
+/* rolagem sem barra visível (nav do topo no celular) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

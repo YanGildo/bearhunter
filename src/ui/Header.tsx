@@ -9,11 +9,11 @@ import { Popover, useNow } from './primitives';
 import { fmtAge, fmtTime } from '@/domain/num';
 import { collector, type SourceHealth } from '@/collector/collector';
 
-export function BrandLogo() {
+export function BrandLogo({ compact }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-2">
-      <img src="/favicon.svg" alt="" className="h-6 w-6" />
-      <span className="text-[15px] font-extrabold tracking-tight">
+    <div className="flex shrink-0 items-center gap-2">
+      <img src="/favicon.svg" alt="BearHunter" className="h-6 w-6" />
+      <span className={cn('text-[15px] font-extrabold tracking-tight', compact && 'hidden min-[420px]:inline')}>
         <span className="text-primary">Bear</span>Hunter <span className="text-[10px] font-medium text-muted">Bot</span>
       </span>
     </div>
@@ -38,7 +38,7 @@ function OperatorsLink() {
   return (
     <NavLink
       to="/operadores"
-      className={({ isActive }) => cn('relative flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}
+      className={({ isActive }) => cn('relative flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-[12px] sm:px-2 font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}
     >
       <Radar size={14} />
       <span className="hidden lg:inline">Operadores</span>
@@ -49,16 +49,16 @@ function OperatorsLink() {
 
 export function TopNav() {
   return (
-    <div className="flex h-11 items-center gap-3 border-b border-line bg-panel px-3 sm:px-4">
-      <BrandLogo />
-      <nav className="mx-auto flex min-w-0 items-center gap-0.5 overflow-hidden">
+    <div className="flex h-11 items-center gap-2 border-b border-line bg-panel px-3 sm:gap-3 sm:px-4">
+      <BrandLogo compact />
+      <nav className="no-scrollbar mx-auto flex min-w-0 items-center gap-0.5 overflow-x-auto">
         {NAV.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             title={n.label}
             className={({ isActive }) =>
-              cn('flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[12px] font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')
+              cn('flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 text-[12px] sm:px-2 font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')
             }
           >
             <n.icon size={14} />
@@ -77,7 +77,7 @@ export function TopNav() {
         <NavLink
           to="/settings"
           title="Configurações"
-          className={({ isActive }) => cn('flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[12px] font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}
+          className={({ isActive }) => cn('flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 text-[12px] sm:px-2 font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}
         >
           <Settings size={14} />
           <span className="hidden lg:inline">Configurações</span>
@@ -95,7 +95,7 @@ function DeskLink() {
   const open = useStore((s) => !!s.desk.position);
   if (!deskRunner.allowed()) return null;
   return (
-    <NavLink to="/mesa" title="Mesa de Simulação (só admin)" className={({ isActive }) => cn('relative flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[12px] font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}>
+    <NavLink to="/mesa" title="Mesa de Simulação (só admin)" className={({ isActive }) => cn('relative flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 text-[12px] sm:px-2 font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}>
       <FlaskConical size={14} />
       <span className="hidden lg:inline">Mesa</span>
       {running && <span className={cn('absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full', open ? 'bg-warn' : 'bg-up')} />}
@@ -107,7 +107,7 @@ function AdminLink() {
   const admin = useAuth((s) => s.profile?.is_admin);
   if (!admin) return null;
   return (
-    <NavLink to="/admin" title="Admin" className={({ isActive }) => cn('flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[12px] font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}>
+    <NavLink to="/admin" title="Admin" className={({ isActive }) => cn('flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 text-[12px] sm:px-2 font-semibold text-muted hover:text-fg', isActive && 'bg-primary/15 text-primary')}>
       <Shield size={14} />
       <span className="hidden lg:inline">Admin</span>
     </NavLink>
